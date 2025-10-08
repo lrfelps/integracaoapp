@@ -1,0 +1,35 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../models/loja_model.dart';
+const String baseUrl = 'http://localhost:8080/loja';
+
+class LojaService{
+  final http.Client _client;
+
+  LojaService({http.Client? client}) :
+        _client = client ?? http.Client();
+  Uri _u(String path) => Uri.parse('$baseUrl$path');
+
+
+  Future<List<LojaModel>> listar() async{
+    final res = await _client.get(_u('/listar'));
+    if(res.statusCode >= 200 && res.statusCode < 300 ) {
+      final data = jsonDecode(res.body) as List;
+      return data.map((e) => LojaModel.fromJson(e)).toList();
+    }
+    throw Exception('Erro ao Listar lojas: ${res.statusCode}');
+  }
+
+  Future<String> delete(String id) async {
+    final res = await _client.post(_u('/apagar/$id'));
+    if(res.statusCode >= 200 && res.statusCode < 300 ){
+      return "Removido com sucesso!";
+    }
+    throw Exception('Erro ao apagar Loja');
+
+
+  }
+
+
+
+}
